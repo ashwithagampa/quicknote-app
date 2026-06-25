@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Note</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Quick Note Application</h1>
+
+    <textarea id="note"
+              placeholder="Type your note here..."></textarea>
+
+    <br><br>
+
+    <button onclick="saveNote()">Save Note</button>
+
+    <h2>Saved Notes</h2>
+
+    <div id="notes"></div>
+
+</div>
+
+<script>
+
+function saveNote() {
+    let note = document.getElementById("note").value;
+
+    fetch('/save_note', {
+        method: 'POST',
+        headers: {
+            'Content-Type':'application/json'
+        },
+        body: JSON.stringify({
+            note: note
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("note").value = "";
+        loadNotes();
+    });
+}
+
+function loadNotes() {
+    fetch('/get_notes')
+    .then(response => response.json())
+    .then(data => {
+
+        let notes = document.getElementById("notes");
+        notes.innerHTML = "";
+
+        data.forEach(function(note){
+            notes.innerHTML += `
+            <div class="card">
+                ${note[1]}
+            </div>`;
+        });
+    });
+}
+
+loadNotes();
+
+</script>
+
+</body>
+</html>
